@@ -135,6 +135,61 @@ El modelo de referencia de la carcasa no se incluye en este repositorio. Para re
 
 El script carga esos STL, construye las piezas, verifica que cada una sea manifold y quepa en la cama, guarda el `.blend` y, si se le da una carpeta, renderiza las vistas 01–05. **Cierra Blender antes de regenerar:** si el archivo sigue abierto, Blender puede sobrescribir la versión nueva al guardar.
 
+## Soporte para joystick
+
+Soporte adicional para guardar en el mismo tablero un **joystick arcade** de palanca y dos botones. Queda **vertical**, con la espalda contra el tablero, la palanca al frente y los botones y el cable hacia **abajo**. El joystick no se modifica, se queda conectado y se levanta para sacarlo. Todo está en la carpeta [`joystick/`](joystick/).
+
+![Soporte del joystick montado](joystick/docs/renders/01_preview.jpg)
+
+| Archivo | Qué es |
+|---|---|
+| `joystick/joystick_skadis.py` | Script generador parametrizado. También va incrustado en el `.blend`. |
+| `joystick/joystick_skadis_mount.blend` | Colecciones **Preview**, **Print** y **BedRef** (cama de 115 mm). |
+| `joystick/joystick.3mf` | Carcasa del joystick, usada como referencia. Diseño propio, misma licencia que el proyecto (CC BY-NC 4.0). |
+| `joystick/joystick_skadis_mount-body.stl` | Cuerpo ×1 (109.0 × 62.5 × 78.0 mm). |
+| `joystick/joystick_skadis_mount-rail.stl` | Riel con ganchos ×2 (14.8 × 70.0 × 7.9 mm). |
+| `joystick/joystick_skadis_mount-test.stl` | Pieza de prueba, opcional (2 recortes del cuerpo). |
+
+### Piezas
+
+- **Cuerpo:** placa de 8 mm, piso de 6 mm, labio frontal de 4 × 15 mm y topes laterales de la misma altura. Las esquinas interiores siguen la silueta de la carcasa. El labio tiene un recorte alrededor de cada botón (2 mm de holgura) y una ranura central de 17 mm, abierta al frente, para el pasacables.
+- **Riel con ganchos:** gancho y espiga con la misma geometría que los soportes de la C64, sobre una espina de sección en L. Entra por debajo en un canal de la placa y topa arriba, así que el peso aprieta la unión.
+
+| Cuerpo | Rieles (vista trasera) | Vista inferior |
+|---|---|---|
+| ![](joystick/docs/renders/04_body.jpg) | ![](joystick/docs/renders/05_back_rails.jpg) | ![](joystick/docs/renders/06_bottom.jpg) |
+
+### Dimensiones consideradas
+
+| Medida | Valor | Origen |
+|---|---|---|
+| Carcasa | 99 × 99 × 49 mm | Medida real. La malla mide 100 × 100 × 50 y se escala. |
+| Botones | centros a 59.4 mm entre sí y 19.8 mm del borde inferior | Malla escalada. |
+| Aro de los botones | 28 mm | Medida real (27–28). |
+| Pasacables | Ø14 × 16 mm, a 14.7 mm de la espalda | Diámetro y largo reales; posición de la malla. |
+| Holguras | 1 mm por lado, 1.5 mm en el grosor, 0.2 mm por lado en los canales | `CLR_X`, `CLR_Y`, `RAIL_CLR` |
+
+La palanca, los botones y el pasacables de la maqueta son formas aproximadas.
+
+### Imprimir y montar
+
+1. Imprime primero la **pieza de prueba** y **un riel**. Comprueba que el riel entre en el canal y en el Skadis, y que el pasacables y el aro del botón libren.
+2. Imprime el **cuerpo** apoyado sobre el piso y los **rieles** acostados, tal como vienen los STL. No necesitan soportes: el único voladizo es el techo de los canales (puente de 8.3 mm). Sugerido: PLA, 4 perímetros.
+3. Mete cada riel por debajo hasta el tope. Una gota de pegamento evita que se salga al descolgar el soporte.
+4. Cuelga el soporte en dos ranuras de la misma fila separadas 80 mm: se inserta 9 mm más arriba y se deja caer.
+5. Para sacar el joystick, levántalo unos 17 mm y jálalo al frente.
+
+Entre la ranura y cada recorte quedan puntas de labio de ~5.9 mm en su borde superior. Si resultan frágiles, `SLOT_FRONT_W = 8` deja la ranura en forma de ojo de cerradura, pero habría que levantar el joystick ~31 mm para sacarlo.
+
+### Regenerar
+
+```bash
+cd joystick
+/Applications/Blender.app/Contents/MacOS/Blender -b -P joystick_skadis.py -- joystick_skadis_mount.blend docs/renders
+```
+
+El script verifica que cada pieza sea cerrada y quepa en 115 mm, y que no haya choques con el joystick (guardado, al levantarlo y al sacarlo), con los rieles ni con el tablero. Si algo falla, no guarda nada.
+
 ## Referencias
 
 - Modelo de referencia de la carcasa: [Commodore 64 case V 2.1 en MakerWorld](https://makerworld.com/en/models/1049608-commodore-64-case-v-2-1), remezclado por Ege Özpalamutcu (@Ege_Özpalamutcu), CC BY-NC 4.0. Se basa en [Commodore 64 de biscottone en Thingiverse](https://www.thingiverse.com/thing:3474432) (CC BY-NC 4.0). Es una réplica imprimible de la carcasa breadbin, en STL ensamblados de 404 × 206.3 mm. Se usa solo como forma de referencia para las curvas.
@@ -151,6 +206,8 @@ Este proyecto se distribuye bajo [Creative Commons Atribución-NoComercial 4.0 I
 Parte del proyecto se deriva de **"Commodore 64 case V 2.1"**, remezclado por **Ege Özpalamutcu** ([@Ege_Özpalamutcu](https://makerworld.com/en/models/1049608-commodore-64-case-v-2-1)) y publicado en [MakerWorld](https://makerworld.com/en/models/1049608-commodore-64-case-v-2-1) bajo [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). A su vez, es una remezcla de **"Commodore 64"** de **biscottone**, publicado en [Thingiverse](https://www.thingiverse.com/thing:3474432) bajo [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Ninguno de los dos modelos se incluye en el repositorio.
 
 Cambios respecto al original: la geometría se escaló a 404 × 216 mm y se adelgazó en el eje Y (`Y_REDUCE`). Se usa para la maqueta de la C64 en la colección Preview y en los renders, y para calcular el perfil de las copas de la cuna y de los retenes.
+
+La carcasa del joystick (`joystick/joystick.3mf`) es un diseño propio del autor de este repositorio y, junto con su soporte, se distribuye bajo la misma licencia CC BY-NC 4.0. No se deriva de los modelos anteriores.
 
 ## Cómo se crearon los soportes (resumen del proceso)
 
