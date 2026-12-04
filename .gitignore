@@ -12,3 +12,6 @@ ref_c64/
 # Python
 __pycache__/
 *.pyc
+
+#borra
+borra*
