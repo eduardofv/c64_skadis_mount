@@ -15,18 +15,20 @@ Restricción principal: cada pieza debe caber en una impresora con cama de **110
 | `ref_c64/` | **No incluido.** Carpeta donde el script busca los STL del modelo de referencia de la carcasa ([Commodore 64 case V 2.1 en MakerWorld](https://makerworld.com/en/models/1049608-commodore-64-case-v-2-1)). Ver [Regenerar el modelo](#regenerar-el-modelo). |
 | `docs/renders/` | Imágenes de este documento. |
 | `c64_skadis_mount-cradle.stl` | Cuna lista para imprimir ×2 (1370 triángulos, 81.0 × 69.3 × 44.4 mm). |
-| `c64_skadis_mount-topclip_r.stl` | Retén superior derecho listo para imprimir ×1 (1204 triángulos, 85.0 × 86.6 × 30.7 mm). |
-| `c64_skadis_mount-topclip_l.stl` | Retén superior izquierdo listo para imprimir ×1 (1164 triángulos, 85.0 × 86.5 × 30.7 mm). |
+| `c64_skadis_mount-topclip_r.stl` | Retén superior derecho (lado del user port) listo para imprimir ×1 (1092 triángulos, 54.5 × 86.5 × 30.7 mm). |
+| `c64_skadis_mount-topclip_l.stl` | Retén superior izquierdo (lado de los joysticks) listo para imprimir ×1 (1120 triángulos, 54.5 × 86.6 × 30.7 mm). |
 
 ## Piezas
 
-Hay 4 soportes y 3 diseños distintos:
+Hay 4 soportes y 3 diseños distintos.
+
+**Derecha e izquierda** se nombran desde la propia C64, como si mirara al frente. El lado **derecho** es el del user port, que de frente queda a **tu izquierda**. El **izquierdo** es el de los puertos de joystick y el LED de encendido. En las coordenadas del script, el lado derecho es x < 0.
 
 | Pieza | Cantidad | Función | Tamaño de impresión |
 |---|---|---|---|
 | **Cradle** (cuna inferior) | ×2 (idénticas) | Carga el peso. Una copa conformada abraza la "nariz" delantera redondeada de la C64. | **81.0 × 69.3 × 44.4 mm** |
-| **TopClip_R** (retén superior derecho) | ×1 | Evita que la C64 se vaya hacia adelante. Agarra 10.7 mm de la esquina superior derecha. | **85.0 × 86.6 × 30.7 mm** |
-| **TopClip_L** (retén superior izquierdo) | ×1 | Espejo del derecho. Agarra la esquina izquierda en los 10.7 mm libres antes del user port. | **85.0 × 86.5 × 30.7 mm** |
+| **TopClip_R** (retén superior derecho) | ×1 | Evita que la C64 se vaya hacia adelante. Agarra la esquina derecha en los 10.7 mm libres antes del user port. | **54.5 × 86.5 × 30.7 mm** |
+| **TopClip_L** (retén superior izquierdo) | ×1 | Espejo del derecho. Agarra 10.7 mm de la esquina superior izquierda, del lado de los joysticks. | **54.5 × 86.6 × 30.7 mm** |
 
 Todas caben en la cama de 110 mm y son un solo sólido cerrado (0 aristas non-manifold). El script lo verifica en cada ejecución.
 
@@ -40,18 +42,18 @@ Tiene una placa trasera contra el tablero, una repisa con cartela triangular de 
 
 Cada retén cuelga de **una sola columna** del Skadis, en x = ±220 mm, justo fuera del ancho de la C64. Los dos retenes son simétricos y miden 30.7 mm de ancho, como en la primera versión del diseño.
 
-- **Placa:** baja junto al costado de la C64. El gancho va en la fila 11 y la espiga en la fila 13.
-- **Brazo:** pasa sobre el borde superior de la carcasa y lleva una cartela de refuerzo.
+- **Placa:** queda toda junto al costado de la C64 y no sube por encima del brazo. El gancho va en la fila 12, junto al brazo, y la espiga dos filas abajo, en la fila 10 (`CL_PEGS_LOW`).
+- **Brazo:** pasa sobre el borde superior de la carcasa. Por fuera de la C64 lleva una cartela de refuerzo por debajo.
 - **Labio:** baja **45 mm** por la cara del teclado.
 - **Perfil:** el brazo y el labio conservan el perfil conformado de la carcasa del modelo actual, incluida la reducción de 4.5 mm en Y.
-- **Agarre:** cada retén agarra la esquina en x = 191.5 … 202.2 mm, unos 10.7 mm. Del lado izquierdo, ese es el espacio libre antes del user port (x = −188.5 mm). Por fuera de la C64, la placa, el brazo y el labio forman un marco cerrado.
+- **Agarre:** cada retén agarra la esquina en x = 191.5 … 202.2 mm, unos 10.7 mm. Del lado derecho, ese es el espacio libre antes del user port (x = −188.5 mm). Por fuera de la C64, la placa, el brazo y el labio forman un marco cerrado.
 - **Impresión:** con un solo juego de ganchos, los dos quedan al ras de la cara que va sobre la cama, así que los retenes no necesitan soportes.
 
 ![Detalle del retén, vista lateral](docs/renders/03_clip_detail.jpg)
 
-| Retén izquierdo (sin la C64) | Retén izquierdo, vista frontal | Retén derecho (sin la C64) |
+| Retén derecho (sin la C64) | Retén derecho, vista frontal | Retén izquierdo (sin la C64) |
 |---|---|---|
-| ![](docs/renders/clipL_iso_noC64.jpg) | ![](docs/renders/clipL_front.jpg) | ![](docs/renders/clipR_iso_noC64.jpg) |
+| ![](docs/renders/clipR_iso_noC64.jpg) | ![](docs/renders/clipR_front.jpg) | ![](docs/renders/clipL_iso_noC64.jpg) |
 
 ### Corte lateral del montaje
 
@@ -70,7 +72,7 @@ Cada retén cuelga de **una sola columna** del Skadis, en x = ±220 mm, justo fu
 | Peso | ~1.8 kg | Fichas técnicas. |
 | Teclas | empiezan a ~24 mm del borde delantero | Limita la altura del labio de la cuna. |
 | Puertos traseros (x en mm, vistos de frente, 0 = centro) | Cassette/user port −188.5 … −116 y −100 … −52; −40 … −24; −8 … 4; 32 … 40; 56 … 64; cartucho 84 … 156.5 | Medidos sobre el modelo de referencia. |
-| Pared trasera libre | −202 … −188.5 (izq.) y 157 … 202 (der.) | Ahí agarran los retenes. |
+| Pared trasera libre | −202 … −188.5 (der.) y 157 … 202 (izq.) | Ahí agarran los retenes. |
 
 Medidas a verificar en tu C64 con calibrador antes de imprimir: ancho, profundidad, grosor máximo en la parte trasera, grosor a ~23 mm del borde delantero y posición del user port.
 
@@ -89,8 +91,9 @@ Medidas a verificar en tu C64 con calibrador antes de imprimir: ancho, profundid
 - **Espiga inferior:** recta, de 6 mm de alto. Evita el giro.
 - **Instalación:** se inserta la pieza 8–9 mm más arriba y luego se deja caer.
 - **Posiciones:**
-  - Cunas: gancho en la fila 0 y espiga dos filas abajo. Cuna derecha en las columnas x = 80/120 mm; cuna izquierda en x = −120/−80 mm.
-  - Retenes: una columna cada uno (x = ±220 mm), gancho en la fila 11 y espiga en la fila 13.
+  - Cunas: gancho en la fila 0 y espiga dos filas abajo. Cuna izquierda en las columnas x = 140/180 mm; cuna derecha en x = −180/−140 mm.
+  - Retenes: una columna cada uno (x = ±220 mm), gancho en la fila 12 y espiga en la fila 10.
+  - Con las cunas a ±140/180, el centro de la C64 cae entre dos columnas de la fila de las cunas. Así, en las filas pares (las de las cunas) hay columnas en x = ±20, ±60 … ±220, y en las impares en x = 0, ±40 … ±240 (`GRID_X0 = 20`).
 
 ![Vista trasera: ganchos en las ranuras (vista desde atrás, espejada)](docs/renders/06_back.jpg)
 
@@ -103,11 +106,15 @@ Medidas a verificar en tu C64 con calibrador antes de imprimir: ancho, profundid
 | `Y_REDUCE`, `Y_RAMP` | 4.5, 20 | Cuánto se adelgaza la carcasa del modelo (completo a partir de 20 mm de grosor, con una rampa suave cerca de la base) |
 | `PLATE_T` | 6 | Grosor de las placas traseras |
 | `TAB_W`, `NECK_H`, `FINGER_DROP`, `PIN_H` | 4.4, 5, 8, 6 | Geometría de los ganchos |
-| `CR_XT`, `CR_COLS` | 80, 2 | Columna y número de columnas de la cuna |
+| `GRID_X0` | 20 | x de una columna de las filas pares respecto al centro de la C64. Depende de dónde cuelguen las cunas |
+| `CR_XT`, `CR_COLS` | 140, 2 | Columna y número de columnas de la cuna |
+| `CR_PROFILE_XT` | 80 | Zona de la carcasa que da forma a la copa de la cuna (se dejó en 80 para no cambiar las cunas ya impresas) |
 | `CR_LIP_H`, `CR_LIP_T` | 23, 4 | Alto y grosor del labio de la cuna |
-| `CL_R_COLS`, `CL_L_COLS` | (220,), (−220,) | Columna de cada retén |
-| `CL_R_ARM`, `CL_L_ARM` | (191.5, 202.2), (−202.2, −191.5) | Rango en x del brazo/labio que agarra la carcasa |
+| `CL_R_COLS`, `CL_L_COLS` | (−220,), (220,) | Columna de cada retén |
+| `CL_R_ARM`, `CL_L_ARM` | (−202.2, −191.5), (191.5, 202.2) | Rango en x del brazo/labio que agarra la carcasa |
 | `CL_ARM_T`, `CL_LIP_T`, `CL_LIP_H` | 8, 4, 45 | Brazo y labio de los retenes |
+| `C64_DZ` | 9.7 | Cuánto más alta queda la C64 real sobre las cunas que el modelo. Solo mueve el brazo y el labio de los retenes, y la maqueta |
+| `CL_PEGS_LOW` | True | Ganchos de los retenes bajo el brazo (espiga abajo). Con `False` la espiga va arriba y la placa sube ~30 mm sobre el brazo |
 | `BED` | 110 | Tamaño de la cama (verificación) |
 
 ## Exportar e imprimir
@@ -221,10 +228,14 @@ La carcasa del joystick (`joystick/joystick.3mf`) es un diseño propio del autor
    - **Retenes:** el volumen que barre la carcasa mientras el retén se acerca 9 mm más arriba y cae. Así se garantiza que se pueda instalar.
 
    Para que los booleanos no fallaran hubo que simplificar perfiles (eliminar astillas de < 0.2 mm) y no triangular las tapas de los prismas.
-7. **Ajuste de anchos y retenes.** Las cunas se redujeron para abarcar solo dos ranuras de una misma fila. Los retenes se recortaron, se movieron hacia el centro y su labio se alargó hacia abajo (45 mm). Se mapearon los puertos traseros del modelo para que los retenes agarren solo en pared libre: 42 mm a la derecha y 10.5 mm a la izquierda, antes del user port.
-8. **Retén izquierdo rehecho.** Tenía un brazo de 10.5 mm en voladizo desde una placa corrida hacia el centro. La placa se movió hacia afuera (columnas −240/−200) y, fuera de la C64, el brazo y el labio forman un marco a todo el ancho de la pieza.
+7. **Ajuste de anchos y retenes.** Las cunas se redujeron para abarcar solo dos ranuras de una misma fila. Los retenes se recortaron, se movieron hacia el centro y su labio se alargó hacia abajo (45 mm). Se mapearon los puertos traseros del modelo para que los retenes agarren solo en pared libre: 42 mm a la izquierda y 10.5 mm a la derecha, antes del user port.
+8. **Retén derecho rehecho** (lado del user port). Tenía un brazo de 10.5 mm en voladizo desde una placa corrida hacia el centro. La placa se movió hacia afuera (columnas −240/−200) y, fuera de la C64, el brazo y el labio forman un marco a todo el ancho de la pieza.
 9. **Profundidad −4.5 mm.** La carcasa real es más delgada que el modelo. Se añadió `Y_REDUCE = 4.5`, que adelgaza la carcasa de referencia con una rampa suave cerca de la base. Cunas y retenes quedaron 4.5 mm menos profundos y siguen conformados a la curva.
 10. **Copa de la cuna más alta.** El labio de la cuna subió de 18 a 23 mm para mayor seguridad. La pieza quedó en 81 × 69.3 × 44.4 mm.
 11. **Retenes angostos otra vez.** Los retenes de dos columnas resultaron demasiado anchos. Se volvió al ancho de la primera versión: una sola columna en x = ±220 mm, piezas de 30.7 mm, simétricas. Se conservó el perfil conformado de la carcasa actual. Como la columna queda fuera del ancho de la C64, la placa baja junto al costado (gancho en la fila 11), lo que también redujo la altura de 105 a 85 mm.
+12. **Ganchos de los retenes más abajo.** Para ahorrar espacio arriba de la C64, el orden de los ganchos se invirtió, como en la cuna: el gancho queda en la fila 11, justo bajo el brazo, y la espiga en la fila 9, junto al costado. La placa ya no sube por encima del brazo. La parte más alta del retén bajó unos 30 mm (de 40 a 10 mm sobre la carcasa) y la pieza pasó de 85 a 63.5 mm. El parámetro `CL_PEGS_LOW` permite volver a la versión anterior.
+13. **Derecha e izquierda desde la C64.** Antes los nombres seguían la vista de frente. Ahora siguen a la propia C64: el retén derecho (`TopClip_R`, `topclip_r.stl`) es el del user port. Se intercambiaron los nombres de los retenes (y de sus STL) y de las cunas; la geometría no cambió.
+14. **Cuadrícula del Skadis corregida.** Con las fotos del retén colgado se vio que quedaba una fila (~20 mm) más alto de lo diseñado. Contando ranuras, las cunas cuelgan a ±140/180 mm del centro de la C64, no a ±80/120 como suponía el modelo. Eso desplaza la cuadrícula media columna respecto a la C64, y la ranura x = ±220 de la fila 11 no existía en el tablero real. Se agregó `GRID_X0 = 20` y los retenes pasaron a gancho en la fila 10 y espiga en la 8. La parte superior queda igual, a 9.5 mm sobre la carcasa, y la pieza mide 83.5 mm. Las cunas no cambiaron: su copa se sigue formando con el perfil de x = 80–120 (`CR_PROFILE_XT`).
+15. **Altura real de la C64.** Al subir las cunas una fila, el retén quedó demasiado bajo, así que el desfase no era de una fila entera. Con las cunas en su fila original y el retén colgado, el hueco entre el brazo y la carcasa medía 12 mm, contra 21.7 mm esperados. La C64 real queda ~9.7 mm más alta en las cunas que el modelo (`C64_DZ`), probablemente porque la nariz de la carcasa de referencia está estirada y asienta distinto en la copa. Ahora el brazo y el labio de los retenes se calculan a esa altura. El gancho cae en la fila 12 y la espiga en la 10, las mismas ranuras que usaba el retén impreso, y la pieza mide 54.5 mm. Las cunas no cambiaron.
 
 En cada iteración se regeneró el `.blend` y se comprobaron medidas, manifold y renders (vista general, cortes laterales, detalles, vista trasera de ganchos) antes de abrirlo en Blender para revisión.

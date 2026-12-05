@@ -32,6 +32,9 @@ BOARD_T = 5.0
 SLOT_W, SLOT_H = 5.0, 15.0
 PITCH_X, ROW_Z = 40.0, 20.0     # columnas cada 40, filas cada 20 escalonadas 20
 Z0 = -5.0                       # centro de la fila k=0 (relativo a la repisa)
+GRID_X0 = 20.0                  # x de una columna de las filas pares (las de las cunas) respecto al centro de la C64.
+                                # En el tablero real las cunas cuelgan a +-140/180, asi que ese centro cae entre dos
+                                # columnas de su fila. Con 0 quedaria sobre una columna (la suposicion original).
 
 # Pegs
 TAB_W = 4.4          # ancho del tab (ranura de 5)
@@ -48,7 +51,8 @@ BEVEL = 0.6
 BED = 110.0
 
 # Cuna inferior
-CR_XT = 80.0         # columna del primer tab de la cuna derecha (la izquierda es simetrica)
+CR_XT = 140.0        # columna del primer tab de la cuna izquierda (x > 0; la derecha es simetrica), como esta colgada
+CR_PROFILE_XT = 80.0 # zona de la carcasa (x) que da forma a la copa; se deja en 80 para no cambiar las cunas ya impresas
 CR_COLS = 2          # columnas Skadis (misma fila) que abarca la cuna: ancho = 40*(n-1) + TAB_W
 CR_SHELF_T = 8.0
 CR_LIP_T = 4.0
@@ -59,21 +63,28 @@ CR_HOOK_ROW, CR_PIN_ROW = 0, -2
 # Retenes: la placa con los ganchos va POR ENCIMA del borde superior de la C64 (asi se pueden
 # colgar con la C64 ya puesta y no tapan los conectores). El brazo/labio solo cruza zonas sin
 # puertos: en el modelo el puerto de cartucho termina en x=156.5 y el user port empieza en x=-188.5.
-CL_R_COLS = (220.0,)                       # columna Skadis del reten derecho (fuera de la C64, como v1)
-CL_R_ARM = (191.5, 404.0 / 2 + 0.2)        # rango x del brazo/labio derecho (agarre 10.7 mm)
-CL_L_COLS = (-220.0,)                      # reten izquierdo: espejo del derecho
-CL_L_ARM = (-404.0 / 2 - 0.2, -191.5)      # (el user port empieza en x = -188.5)
+# Derecha/izquierda se nombran desde la propia C64 (como si mirara al frente): el lado DERECHO es
+# el del user port (x < 0, a la izquierda de quien la ve de frente); el IZQUIERDO, el de los joysticks.
+CL_R_COLS = (-220.0,)                      # columna Skadis del reten derecho (fuera de la C64, como v1)
+CL_R_ARM = (-404.0 / 2 - 0.2, -191.5)      # rango x del brazo/labio derecho (el user port empieza en x = -188.5)
+CL_L_COLS = (220.0,)                       # reten izquierdo: espejo del derecho
+CL_L_ARM = (191.5, 404.0 / 2 + 0.2)        # (agarre 10.7 mm)
 CL_ARM_T = 8.0
 CL_LIP_T = 4.0
 CL_LIP_H = 45.0      # cuanto baja el labio por la cara del teclado (las teclas acaban ~75 mm abajo)
 CL_DROP = FINGER_DROP + 1.0   # recorrido vertical al colgar el reten
+C64_DZ = 9.7         # la C64 real queda mas alta en las cunas que el modelo (su nariz asienta mas arriba en la copa).
+                     # Medido: hueco de 12 mm brazo-carcasa con el reten 20 mm arriba de lo previsto -> 21.7 - 12.
+                     # Solo mueve brazo y labio de los retenes (y la maqueta de la C64); las cunas no cambian.
+CL_PEGS_LOW = True   # gancho bajo el brazo y espiga abajo, junto al costado: la placa no sube sobre el brazo
 
 # Zona de la escena donde se acomodan las piezas de impresion (lejos de la maqueta)
 PRINT_ORIGIN = (-130.0, 0.0, -400.0)
 
 # ----------------------------------------------------------------- utilidades
 def row_parity(x):
-    return int(round((x % (2 * PITCH_X)) / PITCH_X * 2)) % 2   # 0: x=40m, 1: x=40m+20
+    x -= GRID_X0
+    return int(round((x % (2 * PITCH_X)) / PITCH_X * 2)) % 2   # 0: x=GRID_X0+40m, 1: x=GRID_X0+40m+20
 
 def slot_bottom(k):
     return Z0 + ROW_Z * k - SLOT_H / 2
@@ -327,32 +338,45 @@ def make_top_clip(name, env, cols, arm_x):
     x0 = min(min(cols) - TAB_W / 2, ax0)
     x1 = max(max(cols) + TAB_W / 2, ax1)
     xc = C64_W / 2 + 0.2                  # borde de la C64 (+ margen)
-    top = C64_D + CLR                     # punto mas alto de la carcasa
+    top = C64_D + CLR + C64_DZ            # punto mas alto de la carcasa (real)
     zlow = top - CL_LIP_H
-    _, front = clip_cutter(*env, zlow - 3)
+    _, front = clip_cutter(*env, zlow - C64_DZ - 3)
+    front = [(y, z + C64_DZ) for y, z in front]
     arm_z = max(z for _, z in front)      # cara inferior del brazo (top + holgura)
     T = arm_z + CL_ARM_T
-    if min(abs(c) for c in cols) - TAB_W / 2 > C64_W / 2 + CLR:
-        # columnas fuera del ancho de la C64: la placa puede bajar junto a la carcasa;
-        # fila mas baja que deja la espiga arriba de la cartela del brazo
-        kh = min(k for k in range(0, 40) if k % 2 == p and slot_bottom(k) >= zlow + 2
-                 and slot_bottom(k + 2) + PIN_H + 4 >= T + 14)
-    else:
-        kh = min(k for k in range(0, 40) if k % 2 == p and slot_bottom(k) >= arm_z)   # gancho (abajo)
-    kp = kh + 2                                                                     # espiga (arriba)
-    z_top = slot_bottom(kp) + PIN_H + 4
+    outside = min(abs(c) for c in cols) - TAB_W / 2 > C64_W / 2 + CLR
     t_in = max(-y for y, z in front if z >= zlow) - PLATE_T
     y_in = -(PLATE_T + t_in)
     y_out = y_in - CL_LIP_T
-    body = prism(name + "_body", [
-        (0, zlow), (0, z_top), (-PLATE_T, z_top), (-PLATE_T, T + 12), (-PLATE_T - 12, T),
-        (y_out + 2, T), (y_out, T - 2), (y_out, zlow + 2), (y_out + 2, zlow)], x0, x1)
-    cut_prof, _ = clip_cutter(*env, zlow - 3)
+    if outside and CL_PEGS_LOW:
+        # la placa queda toda junto al costado, bajo la cara superior del brazo:
+        # gancho en la fila mas alta cuyo cuello cabe bajo el brazo, espiga dos filas abajo
+        kh = max(k for k in range(0, 40) if k % 2 == p and slot_bottom(k) + NECK_H + 3 <= T)
+        kp = kh - 2
+        z_pb = min(zlow, slot_bottom(kp) - 4)        # fondo de la placa
+        prof = [(0, z_pb), (0, T), (y_out + 2, T), (y_out, T - 2), (y_out, zlow + 2),
+                (y_out + 2, zlow), (-PLATE_T, zlow), (-PLATE_T, z_pb)]
+    else:
+        if outside:
+            # columnas fuera del ancho de la C64: la placa puede bajar junto a la carcasa;
+            # fila mas baja que deja la espiga arriba de la cartela del brazo
+            kh = min(k for k in range(0, 40) if k % 2 == p and slot_bottom(k) >= zlow + 2
+                     and slot_bottom(k + 2) + PIN_H + 4 >= T + 14)
+        else:
+            kh = min(k for k in range(0, 40) if k % 2 == p and slot_bottom(k) >= arm_z)   # gancho (abajo)
+        kp = kh + 2                                                                     # espiga (arriba)
+        z_top = slot_bottom(kp) + PIN_H + 4
+        prof = [(0, zlow), (0, z_top), (-PLATE_T, z_top), (-PLATE_T, T + 12), (-PLATE_T - 12, T),
+                (y_out + 2, T), (y_out, T - 2), (y_out, zlow + 2), (y_out + 2, zlow)]
+    body = prism(name + "_body", prof, x0, x1)
+    cut_prof, _ = clip_cutter(*env, zlow - C64_DZ - 3)
+    cut_prof = [(y, z + C64_DZ) for y, z in cut_prof]
     ca, cb = max(ax0, -xc), min(ax1, xc)  # brazo dentro del ancho de la C64
     body = difference(body, prism(name + "_cut", cut_prof, ca - 1, cb + 1))
     # dentro de la C64 pero fuera del brazo: solo queda la placa (no tapar puertos)
-    trim = [(1, zlow - 1), (1, arm_z), (-PLATE_T, arm_z), (-PLATE_T, z_top + 1),
-            (y_out - 1, z_top + 1), (y_out - 1, zlow - 1)]
+    z_hi = max(z for _, z in prof) + 1
+    trim = [(1, zlow - 1), (1, arm_z), (-PLATE_T, arm_z), (-PLATE_T, z_hi),
+            (y_out - 1, z_hi), (y_out - 1, zlow - 1)]
     for a, b in ((max(x0, -xc) - 1, ca), (cb, min(x1, xc) + 1)):
         if b - a > 1.01:
             body = difference(body, prism(name + "_trim", trim, a, b))
@@ -408,7 +432,7 @@ def make_board():
         zc = Z0 + ROW_Z * k
         if zc - SLOT_H / 2 < z0 + 8 or zc + SLOT_H / 2 > z1 - 8:
             continue
-        xc = (k % 2) * PITCH_X / 2 - 8 * PITCH_X
+        xc = (k % 2) * PITCH_X / 2 - 8 * PITCH_X + GRID_X0
         while xc <= x1 - 10:
             if xc >= x0 + 10:
                 r = bmesh.ops.create_cube(bm, size=1)["verts"]
@@ -425,6 +449,7 @@ def make_c64(bm):
     me = bpy.data.meshes.new("C64_breadbin")
     bm.to_mesh(me)
     ob = bpy.data.objects.new("C64_breadbin", me)
+    ob.location.z = C64_DZ          # como queda la C64 real sobre las cunas
     bpy.context.scene.collection.objects.link(ob)
     return ob
 
@@ -466,27 +491,27 @@ def main():
     # piezas en posicion de montaje
     ref = load_ref()
     span = PITCH_X * (CR_COLS - 1)
-    xr_l = -CR_XT - span                                  # cuna izquierda simetrica
-    cr_env = ref_envelope(ref, [(CR_XT - TAB_W / 2 - 1, CR_XT + span + TAB_W / 2 + 1),
-                                (xr_l - TAB_W / 2 - 1, xr_l + span + TAB_W / 2 + 1)])
+    xr_r = -CR_XT - span                                  # cuna derecha (x < 0), simetrica
+    cr_env = ref_envelope(ref, [(CR_PROFILE_XT - TAB_W / 2 - 1, CR_PROFILE_XT + span + TAB_W / 2 + 1),
+                                (-CR_PROFILE_XT - span - TAB_W / 2 - 1, -CR_PROFILE_XT + TAB_W / 2 + 1)])
     clr_env = ref_envelope(ref, [(max(CL_R_ARM[0], -C64_W / 2), min(CL_R_ARM[1], C64_W / 2))])
     cll_env = ref_envelope(ref, [(max(CL_L_ARM[0], -C64_W / 2), min(CL_L_ARM[1], C64_W / 2))])
-    cr_r = make_cradle(CR_XT, "Cradle_R", cr_env)
-    cr_l = make_cradle(xr_l, "Cradle_L", cr_env)
+    cr_l = make_cradle(CR_XT, "Cradle_L", cr_env)
+    cr_r = make_cradle(xr_r, "Cradle_R", cr_env)
     cl_r = make_top_clip("TopClip_R", clr_env, CL_R_COLS, CL_R_ARM)
     cl_l = make_top_clip("TopClip_L", cll_env, CL_L_COLS, CL_L_ARM)
     print(f"  Retenes: agarre R={cl_r['grip_mm']} mm, L={cl_l['grip_mm']} mm")
     board, c64 = make_board(), make_c64(ref)
-    print(f"  Copa de la cuna: {cr_r['seat_depth_mm']} mm de grosor de carcasa a la altura del labio")
+    print(f"  Copa de la cuna: {cr_l['seat_depth_mm']} mm de grosor de carcasa a la altura del labio")
     for ob, col in [(cr_r, (0.95, 0.45, 0.1, 1)), (cr_l, (0.95, 0.45, 0.1, 1)),
                     (cl_r, (0.15, 0.5, 0.9, 1)), (cl_l, (0.15, 0.5, 0.9, 1)),
                     (board, (0.85, 0.75, 0.6, 1)), (c64, (0.55, 0.45, 0.33, 1))]:
         link(ob, cp); color(ob, col)
 
     # piezas para imprimir
-    items = [(cr_r, "PRINT_Cradle_x2", True, (0.95, 0.45, 0.1, 1)),
-             (cl_r, "PRINT_TopClip_R", False, (0.15, 0.5, 0.9, 1)),
-             (cl_l, "PRINT_TopClip_L", True, (0.15, 0.5, 0.9, 1))]
+    items = [(cr_l, "PRINT_Cradle_x2", True, (0.95, 0.45, 0.1, 1)),
+             (cl_r, "PRINT_TopClip_R", True, (0.15, 0.5, 0.9, 1)),
+             (cl_l, "PRINT_TopClip_L", False, (0.15, 0.5, 0.9, 1))]
     print("\nPiezas para imprimir (cama max %.0f mm):" % BED)
     all_ok = True
     for i, (src, name, minx, col) in enumerate(items):
